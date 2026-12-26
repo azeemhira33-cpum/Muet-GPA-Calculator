@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MUET GPA & CGPA Calculator</title>
+<style>
+  :root { --navy:#12263f; --navy2:#1d3a5f; --gold:#c8962e; --paper:#f6f4ef; --card:#fff; --text:#1c2733; --muted:#5f6b78; --line:#dcd8cd; --ok:#1f7a4d; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; background:var(--paper); color:var(--text); line-height:1.6; }
+  h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; color:var(--navy); line-height:1.25; }
+  nav { position:sticky; top:0; z-index:10; background:var(--navy); display:flex; justify-content:space-between; align-items:center; padding:12px 5%; flex-wrap:wrap; gap:8px; }
+  nav .brand { color:#fff; font-family:Georgia,serif; font-size:1.1rem; }
+  nav a { color:#d9e2ee; text-decoration:none; margin-left:18px; font-size:.95rem; }
+  nav a:hover, nav a:focus-visible { color:var(--gold); }
+  .hero { background:linear-gradient(120deg,var(--navy),var(--navy2)); color:#fff; padding:64px 5% 72px; }
+  .hero h1 { color:#fff; font-size:clamp(1.9rem,4.5vw,3rem); max-width:760px; margin:0 0 14px; }
+  .hero p { max-width:640px; color:#d3deec; font-size:1.1rem; margin:0 0 24px; }
+  .btn { display:inline-block; padding:11px 22px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--text); font-size:1rem; cursor:pointer; text-decoration:none; }
+  .btn.gold { background:var(--gold); border-color:var(--gold); color:#1b1405; font-weight:600; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  main section { max-width:1000px; margin:0 auto; padding:48px 5% 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:22px; margin-top:18px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:10px; font-size:1rem; border:1px solid #bfc6cf; border-radius:6px; background:#fff; color:var(--text); }
+  input.error { border-color:var(--bad); background:#fdf1f0; }
+  .head, .row { display:grid; grid-template-columns:2fr .8fr .9fr 1.1fr auto; gap:10px; margin-bottom:10px; align-items:center; }
+  .head { font-size:.85rem; color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  #msg { color:var(--bad); min-height:1.5em; margin-top:8px; }
+  .results { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:6px; }
+  .stat { border-left:4px solid var(--gold); padding:6px 14px; background:var(--paper); }
+  .stat b { display:block; font-family:Georgia,serif; font-size:2.3rem; color:var(--navy); line-height:1.2; }
+  .stat span { color:var(--muted); font-size:.9rem; }
+  .status { margin-top:14px; padding:12px 14px; border-radius:6px; font-weight:600; }
+  .status.ok { background:#e6f4ec; color:var(--ok); } .status.bad { background:#fdecea; color:var(--bad); }
+  .bars { display:flex; align-items:flex-end; gap:12px; height:170px; border-bottom:2px solid var(--line); margin-top:30px; }
+  .bar { flex:1; min-width:26px; background:var(--navy2); border-radius:4px 4px 0 0; position:relative; }
+  .bar span { position:absolute; top:-20px; width:100%; text-align:center; font-size:.8rem; }
+  .labels { display:flex; gap:12px; font-size:.8rem; color:var(--muted); margin-top:6px; }
+  .labels div { flex:1; min-width:26px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  th, td { padding:9px 12px; text-align:left; border-bottom:1px solid var(--line); }
+  th { background:var(--navy); color:#fff; font-weight:600; }
+  .scroll { overflow-x:auto; }
+  .rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:18px; }
+  .rules .card { margin:0; } .rules h3 { margin:0 0 6px; font-size:1.05rem; } .rules p { margin:0; color:var(--muted); font-size:.95rem; }
+  .hidden { display:none; }
+  footer { background:var(--navy); color:#b9c6d6; margin-top:56px; padding:28px 5%; text-align:center; font-size:.9rem; }
+  @media (max-width:640px) { .head { display:none; } .row { grid-template-columns:1fr 1fr; } .row .name { grid-column:1/-1; } .grid2 { grid-template-columns:1fr; } nav a { margin:0 12px 0 0; } }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">MUET GPA Calculator</div>
+  <div><a href="#calculator">Calculator</a><a href="#converter">Marks converter</a><a href="#grading">Grading scale</a><a href="#rules">Rules</a></div>
+</nav>
+
+<header class="hero">
+  <h1>Calculate your GPA and CGPA the Mehran University way</h1>
+  <p>Built on the Bachelor's Degree Regulations 2026 (26 Batch onwards). Enter your courses, get your semester GPA, updated CGPA, and an instant academic standing check.</p>
+  <a class="btn gold" href="#calculator">Start calculating</a>
+</header>
+
+<main>
+  <section id="calculator">
+    <h2>GPA & CGPA calculator</h2>
+    <div class="card">
+      <h3>Previous record (optional)</h3>
+      <div class="grid2">
+        <div><label for="prevCgpa">Previous CGPA</label><input id="prevCgpa" type="number" min="0" max="4" step="0.01" placeholder="e.g. 3.10"></div>
+        <div><label for="prevCredits">Credit hours completed so far</label><input id="prevCredits" type="number" min="0" step="1" placeholder="e.g. 36"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>This semester's courses</h3>
+      <div class="head"><div>Course name</div><div>Credit hours</div><div>Marks (optional)</div><div>Grade</div><div></div></div>
+      <div id="subjects"></div>
+      <div class="actions">
+        <button class="btn" id="addBtn" type="button">Add course</button>
+        <button class="btn gold" id="calcBtn" type="button">Calculate</button>
+        <button class="btn" id="resetBtn" type="button">Reset</button>
+      </div>
+      <div id="msg" role="alert"></div>
+    </div>
+    <div class="card hidden" id="resultCard">
+      <h3>Your result</h3>
+      <div class="results">
+        <div class="stat"><b id="gpa">0.00</b><span>Semester GPA</span></div>
+        <div class="stat"><b id="credits">0</b><span>Credit hours counted</span></div>
+        <div class="stat hidden" id="cgpaStat"><b id="cgpa">0.00</b><span>Updated CGPA</span></div>
+        <div class="stat hidden" id="pctStat"><b id="pct">0%</b><span>Approx. equivalent percentage</span></div>
+      </div>
+      <div class="status" id="status"></div>
+      <div class="bars" id="bars"></div>
+      <div class="labels" id="barLabels"></div>
+    </div>
+  </section>
+
+  <section id="converter">
+    <h2>Marks to grade converter</h2>
+    <div class="card">
+      <div class="grid2">
+        <div><label for="convMarks">Marks in percentage (0 to 100)</label><input id="convMarks" type="number" min="0" max="100" placeholder="e.g. 78"></div>
+        <div><label>Result</label><input id="convOut" type="text" readonly value="Enter marks"></div>
+      </div>
+      <p style="color:var(--muted);font-size:.9rem;margin-bottom:0">As per the regulations, a fraction is treated as a whole number, so marks are rounded.</p>
+    </div>
+  </section>
+
+  <section id="grading">
+    <h2>Grading scale</h2>
+    <div class="card scroll">
+      <table>
+        <tr><th>Grade</th><th>Grade point</th><th>Percentage of marks</th></tr>
+        <tr><td>A+</td><td>4.0</td><td>90% and above</td></tr>
+        <tr><td>A</td><td>3.5</td><td>81% to 89%</td></tr>
+        <tr><td>B+</td><td>3.0</td><td>73% to 80%</td></tr>
+        <tr><td>B</td><td>2.5</td><td>65% to 72%</td></tr>
+        <tr><td>C+</td><td>2.0</td><td>60% to 64%</td></tr>
+        <tr><td>C</td><td>1.5</td><td>55% to 59%</td></tr>
+        <tr><td>C-</td><td>1.0</td><td>50% to 54%</td></tr>
+        <tr><td>F</td><td>0.0</td><td>Below 50%</td></tr>
+        <tr><td>W / I</td><td>N/A</td><td>Withdrawn / Incomplete (not counted)</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Formulas</h3>
+      <p><b>GPA</b> = Σ(grade point × credit hours) ÷ Σ(credit hours)</p>
+      <p style="margin-bottom:0"><b>CGPA</b> = (previous CGPA × previous credits + this semester's quality points) ÷ (previous credits + this semester's credits)</p>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2>Important academic rules</h2>
+    <div class="rules">
+      <div class="card"><h3>Minimum CGPA</h3><p>A CGPA of at least 2.00 is required to complete any bachelor's degree program.</p></div>
+      <div class="card"><h3>Probation</h3><p>You are placed on probation if you fail any course, or if your GPA is below 1.7 even with all courses passed.</p></div>
+      <div class="card"><h3>Repeating courses</h3><p>Courses with grade C or below can be repeated. Both grades appear on the transcript, but only the better one counts in CGPA.</p></div>
+      <div class="card"><h3>Withdrawal</h3><p>Withdraw within the first 6 weeks to get a W, which does not affect CGPA. After week 6, an F is awarded automatically.</p></div>
+      <div class="card"><h3>Attendance</h3><p>At least 75% attendance in a course is required to sit its examination.</p></div>
+      <div class="card"><h3>Credit load</h3><p>Regular students take 15 to 18 credit hours per Fall or Spring semester. Summer allows up to 9 credit hours.</p></div>
+    </div>
+    <div class="card scroll">
+      <h3>CGPA to percentage (for transcripts)</h3>
+      <table>
+        <tr><th>CGPA</th><th>4.00</th><th>3.5 – 3.99</th><th>3.0 – 3.49</th><th>2.5 – 2.99</th><th>2.0 – 2.49</th><th>1.0 – 1.99</th></tr>
+        <tr><td>Equivalent %</td><td>95</td><td>87</td><td>79</td><td>70</td><td>62</td><td>55</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Based on the MUET Bachelor's Degree Regulations 2026 (26 Batch onwards). This is a student project and an estimate only; the official result is issued by the university.
+</footer>
+
+<script>
+  const GP = { "A+":4.0, "A":3.5, "B+":3.0, "B":2.5, "C+":2.0, "C":1.5, "C-":1.0, "F":0 };
+  const EXTRA = ["W", "I"];
+  const box = document.getElementById("subjects"), msg = document.getElementById("msg");
+
+  function gradeFromMarks(m) {
+    m = Math.round(m);
+    if (m >= 90) return "A+"; if (m >= 81) return "A"; if (m >= 73) return "B+"; if (m >= 65) return "B";
+    if (m >= 60) return "C+"; if (m >= 55) return "C"; if (m >= 50) return "C-"; return "F";
+  }
+  function percentFromCgpa(c) {
+    if (c >= 4) return 95; if (c >= 3.5) return 87; if (c >= 3) return 79; if (c >= 2.5) return 70; if (c >= 2) return 62; if (c >= 1) return 55; return null;
+  }
+
+  function addSubject(name = "", credits = "", marks = "", grade = "") {
+    const row = document.createElement("div");
+    row.className = "row";
+    const opts = `<option value="">Select</option>` + Object.keys(GP).concat(EXTRA).map(g => `<option ${g === grade ? "selected" : ""}>${g}</option>`).join("");
+    row.innerHTML = `
+      <input class="name" type="text" placeholder="Course name" aria-label="Course name">
+      <select class="credits" aria-label="Credit hours">${[1,2,3,4].map(c => `<option ${String(c) === String(credits) ? "selected" : ""}>${c}</option>`).join("")}</select>
+      <input class="marks" type="number" min="0" max="100" placeholder="0-100" aria-label="Marks">
+      <select class="grade" aria-label="Grade">${opts}</select>
+      <button class="btn" type="button" aria-label="Remove course">✕</button>`;
+    row.querySelector(".name").value = name;
+    row.querySelector(".marks").value = marks;
+    if (!credits) row.querySelector(".credits").value = "3";
+    const marksEl = row.querySelector(".marks"), gradeEl = row.querySelector(".grade");
+    marksEl.addEventListener("input", () => {
+      if (marksEl.value !== "" && marksEl.value >= 0 && marksEl.value <= 100) gradeEl.value = gradeFromMarks(parseFloat(marksEl.value));
+      save();
+    });
+    row.querySelectorAll("input, select").forEach(e => e.addEventListener("change", save));
+    row.querySelector("button").onclick = () => { row.remove(); save(); };
+    box.appendChild(row);
+  }
+
+  function calculate() {
+    msg.textContent = "";
+    box.querySelectorAll(".error").forEach(e => e.classList.remove("error"));
+    const fail = text => { msg.textContent = text; document.getElementById("resultCard").classList.add("hidden"); };
+    const badMarks = [...box.querySelectorAll(".marks")].filter(e => e.validity.badInput || (e.value !== "" && (e.value < 0 || e.value > 100)));
+    if (badMarks.length) { badMarks.forEach(e => e.classList.add("error")); return fail("Marks must be between 0 and 100."); }
+    const prevA = document.getElementById("prevCgpa").value, prevB = document.getElementById("prevCredits").value;
+    if ((prevA === "") !== (prevB === "")) return fail("Fill in both previous CGPA and credit hours, or leave both empty.");
+    if (prevA !== "" && (prevA < 0 || prevA > 4)) return fail("Previous CGPA must be between 0 and 4.");
+    if (prevB !== "" && prevB < 0) return fail("Previous credit hours cannot be negative.");
+    const rows = [...box.querySelectorAll(".row")];
+    let points = 0, credits = 0, anyF = false;
+    const data = [];
+    rows.forEach((r, i) => {
+      const g = r.querySelector(".grade").value;
+      const ch = parseInt(r.querySelector(".credits").value);
+      const name = r.querySelector(".name").value.trim() || "Course " + (i + 1);
+      if (g === "" || g === "W" || g === "I") return;
+      points += GP[g] * ch; credits += ch;
+      if (g === "F") anyF = true;
+      data.push({ name, gp: GP[g] });
+    });
+    if (credits === 0) return fail("Enter marks or select a grade for at least one course (other than W or I).");
+
+    const gpa = points / credits;
+    document.getElementById("gpa").textContent = gpa.toFixed(2);
+    document.getElementById("credits").textContent = credits;
+
+    const pc = parseFloat(document.getElementById("prevCgpa").value);
+    const pr = parseFloat(document.getElementById("prevCredits").value);
+    const hasPrev = !isNaN(pc) && !isNaN(pr) && pr > 0;
+    let finalCgpa = null;
+    if (hasPrev) {
+      finalCgpa = (pc * pr + points) / (pr + credits);
+      document.getElementById("cgpa").textContent = finalCgpa.toFixed(2);
+      const p = percentFromCgpa(Number(finalCgpa.toFixed(2)));
+      document.getElementById("pct").textContent = p ? p + "%" : "N/A";
+    }
+    document.getElementById("cgpaStat").classList.toggle("hidden", !hasPrev);
+    document.getElementById("pctStat").classList.toggle("hidden", !hasPrev);
+
+    // Academic standing
+    const st = document.getElementById("status");
+    let text = "Good standing. Keep it up.", cls = "ok";
+    if (anyF) { text = "Probation: you have an F in at least one course. Register for it in the Summer semester."; cls = "bad"; }
+    else if (gpa < 1.7) { text = "Probation: your GPA is below 1.7. Consider improving grades in the Summer semester."; cls = "bad"; }
+    else if (finalCgpa !== null && finalCgpa < 2) { text = "Your CGPA is below the 2.00 minimum needed to complete the degree."; cls = "bad"; }
+    st.textContent = text; st.className = "status " + cls;
+
+    const bars = document.getElementById("bars"), labels = document.getElementById("barLabels");
+    bars.innerHTML = ""; labels.innerHTML = "";
+    data.forEach(d => {
+      bars.innerHTML += `<div class="bar" style="height:${Math.max(d.gp / 4 * 100, 2)}%"><span>${d.gp.toFixed(1)}</span></div>`;
+      const l = document.createElement("div"); l.textContent = d.name; l.title = d.name; labels.appendChild(l);
+    });
+    const card = document.getElementById("resultCard");
+    card.classList.remove("hidden"); card.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function save() {
+    try {
+      localStorage.setItem("muetGpa", JSON.stringify({
+        rows: [...box.querySelectorAll(".row")].map(r => [r.querySelector(".name").value, r.querySelector(".credits").value, r.querySelector(".marks").value, r.querySelector(".grade").value]),
+        pc: document.getElementById("prevCgpa").value, pr: document.getElementById("prevCredits").value
+      }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem("muetGpa"));
+      if (s && s.rows.length) {
+        s.rows.forEach(r => addSubject(...r));
+        document.getElementById("prevCgpa").value = s.pc || ""; document.getElementById("prevCredits").value = s.pr || "";
+        return;
+      }
+    } catch (e) {}
+    for (let i = 0; i < 5; i++) addSubject();
+  }
+  function resetAll() {
+    box.innerHTML = ""; msg.textContent = "";
+    document.getElementById("prevCgpa").value = ""; document.getElementById("prevCredits").value = "";
+    document.getElementById("resultCard").classList.add("hidden");
+    for (let i = 0; i < 5; i++) addSubject();
+    save();
+  }
+
+  document.getElementById("convMarks").addEventListener("input", e => {
+    const v = parseFloat(e.target.value), out = document.getElementById("convOut");
+    if (isNaN(v) || v < 0 || v > 100) { out.value = "Enter marks between 0 and 100"; return; }
+    const g = gradeFromMarks(v);
+    out.value = g + "  (grade point " + GP[g].toFixed(1) + ")";
+  });
+  document.getElementById("addBtn").onclick = () => { addSubject(); save(); };
+  document.getElementById("calcBtn").onclick = calculate;
+  document.getElementById("resetBtn").onclick = resetAll;
+  ["prevCgpa", "prevCredits"].forEach(id => document.getElementById(id).addEventListener("input", save));
+  load();
+</script>
+</body>
+</html>
